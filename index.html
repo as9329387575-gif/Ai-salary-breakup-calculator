@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>AI Salary Breakup Calculator | Convert CTC to In‑Hand Salary Online</title>
+  <meta name="description" content="Free AI salary breakup calculator: instantly convert CTC to monthly in-hand salary with tax, PF & HRA. Old vs new regime, pie chart, no data storage.">
+  <meta name="keywords" content="salary breakup calculator, ctc to in hand salary calculator, ai salary calculator tool, monthly in hand salary calculator, salary structure calculator online, income tax salary calculator free">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* RESET & BASE – mobile first, clean finance theme */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+    body {
+      background: #f4f7fc;
+      color: #1e2b3f;
+      line-height: 1.5;
+      padding: 1rem;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    .main-content {
+      flex: 2 1 60%;
+      min-width: 300px;
+    }
+    .sidebar {
+      flex: 1 1 300px;
+      display: none;
+    }
+    @media (min-width: 992px) {
+      .sidebar {
+        display: block;
+      }
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 1.5rem 1.2rem;
+      box-shadow: 0 12px 28px -8px rgba(0, 32, 64, 0.08), 0 4px 12px rgba(0, 20, 40, 0.02);
+      margin-bottom: 1.5rem;
+      transition: opacity 0.3s ease;
+      border: 1px solid #e9eef3;
+    }
+    .fade-in {
+      animation: fadeIn 0.5s ease-in;
+    }
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0b2a41;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #134b6e;
+      border-left: 6px solid #2ecc71;
+      padding-left: 1rem;
+      margin: 1.5rem 0 1rem;
+    }
+    h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1e3b5c;
+      margin: 1rem 0 0.5rem;
+    }
+    .subtitle {
+      color: #4a627a;
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.2rem;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #1f3a57;
+    }
+    input, select {
+      background: #f9fcff;
+      border: 1.5px solid #d9e2ec;
+      border-radius: 18px;
+      padding: 0.8rem 1.2rem;
+      font-size: 1rem;
+      outline: none;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus {
+      border-color: #2ecc71;
+      box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.15);
+    }
+    .btn {
+      background: #0b2a41;
+      color: white;
+      border: none;
+      border-radius: 40px;
+      padding: 1rem 2rem;
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      box-shadow: 0 6px 14px rgba(11, 42, 65, 0.25);
+      width: 100%;
+    }
+    .btn:hover {
+      background: #1e4f72;
+    }
+
+    .result-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .stat-card {
+      background: #f1f8fe;
+      border-radius: 20px;
+      padding: 1.2rem 0.8rem;
+      text-align: center;
+      border-bottom: 4px solid #2ecc71;
+    }
+    .stat-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      color: #4f6f8f;
+    }
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #0b2a41;
+      line-height: 1.3;
+    }
+    .stat-note {
+      font-size: 0.75rem;
+      color: #6b7f94;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #f9fcff;
+      border-radius: 24px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 0.8rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid #d9e7f2;
+    }
+    th {
+      background: #e2effb;
+      color: #0b2a41;
+    }
+
+    .chart-container {
+      max-width: 340px;
+      margin: 1rem auto;
+      height: auto;
+    }
+
+    .ad-banner {
+      background: #eef2f6;
+      border: 2px dashed #a0b8cc;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4a6e8c;
+      font-weight: 500;
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+    .ad-728x90 {
+      width: 100%;
+      min-height: 90px;
+      background: #e1eaf1;
+    }
+    .ad-300x250 {
+      width: 100%;
+      min-height: 250px;
+      background: #dbe4ed;
+    }
+    .sidebar .ad-300x250 {
+      margin-bottom: 1.5rem;
+    }
+
+    .contact-form input, .contact-form textarea {
+      width: 100%;
+      margin-bottom: 1rem;
+      border-radius: 20px;
+    }
+    .contact-form textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      justify-content: center;
+      margin: 2rem 0 1rem;
+    }
+    .footer-links a {
+      color: #2c5779;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .copyright {
+      text-align: center;
+      color: #5e768e;
+      font-size: 0.9rem;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #cbd7e4;
+      margin: 1.5rem 0;
+    }
+    .disclaimer {
+      background: #fff7e0;
+      padding: 1rem 1.4rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      color: #5e4f1e;
+    }
+    .faq-item {
+      margin-bottom: 1rem;
+    }
+    .faq-question {
+      font-weight: 700;
+      color: #0b2a41;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="main-content">
+    <!-- TOP BANNER AD -->
+    <div class="ad-banner ad-728x90 fade-in">
+      <span>Ad Space – 728x90</span>
+    </div>
+
+    <h1>AI Salary Breakup Calculator – Convert CTC to In-Hand Salary Instantly</h1>
+    <p class="subtitle">Client-side, private & accurate. See monthly take-home after PF, tax & professional tax.</p>
+
+    <!-- INPUT CARD -->
+    <div class="card fade-in">
+      <h2>📊 Enter your salary details</h2>
+      <div class="input-grid">
+        <div class="field"><label>Annual CTC (₹)</label><input type="number" id="ctc" value="1200000" step="1000"></div>
+        <div class="field"><label>Basic Salary % (of CTC)</label><input type="number" id="basicPercent" value="40" step="0.1"></div>
+        <div class="field"><label>HRA % (of CTC)</label><input type="number" id="hraPercent" value="20" step="0.1"></div>
+        <div class="field"><label>Bonus / Variable (part of CTC) ₹</label><input type="number" id="bonus" value="50000" step="1000" placeholder="included in CTC"></div>
+        <div class="field"><label>PF Contribution % (employee)</label><input type="number" id="pfPercent" value="12" step="0.1"></div>
+        <div class="field"><label>Professional Tax (₹/month)</label><input type="number" id="pt" value="200" step="10"></div>
+        <div class="field"><label>Tax regime</label><select id="regime"><option value="new" selected>New Regime</option><option value="old">Old Regime</option></select></div>
+        <div class="field"><label>State (optional)</label><input type="text" id="state" placeholder="e.g. Karnataka" value="Maharashtra"></div>
+      </div>
+      <button class="btn" id="calculateBtn">Calculate Salary Breakup</button>
+    </div>
+
+    <!-- RESULTS & CHART -->
+    <div class="card fade-in" id="resultsCard">
+      <h2>📈 Your salary breakup</h2>
+      <div class="result-cards">
+        <div class="stat-card"><div class="stat-label">Monthly In-Hand</div><div class="stat-value" id="monthlyInhand">₹0</div><div class="stat-note">after tax & PF</div></div>
+        <div class="stat-card"><div class="stat-label">Annual In-Hand</div><div class="stat-value" id="annualInhand">₹0</div></div>
+        <div class="stat-card"><div class="stat-label">Total Deductions</div><div class="stat-value" id="totalDeductions">₹0</div></div>
+        <div class="stat-card"><div class="stat-label">Income Tax Est.</div><div class="stat-value" id="incomeTax">₹0</div></div>
+        <div class="stat-card"><div class="stat-label">PF (Employee)</div><div class="stat-value" id="pfAmount">₹0</div></div>
+      </div>
+
+      <!-- MID CONTENT AD -->
+      <div class="ad-banner ad-728x90"><span>Ad Space – 728x90</span></div>
+
+      <h3>🧾 Component breakdown</h3>
+      <table id="breakdownTable">
+        <tr><th>Component</th><th>Annual (₹)</th><th>Monthly (₹)</th></tr>
+        <tr><td>Basic Salary</td><td id="basicAnnual">0</td><td id="basicMonthly">0</td></tr>
+        <tr><td>HRA</td><td id="hraAnnual">0</td><td id="hraMonthly">0</td></tr>
+        <tr><td>Bonus / Variable</td><td id="bonusAnnual">0</td><td id="bonusMonthly">0</td></tr>
+        <tr><td>PF (Employee)</td><td id="pfEmpAnnual">0</td><td id="pfEmpMonthly">0</td></tr>
+        <tr><td>Professional Tax</td><td id="ptAnnual">0</td><td id="ptMonthly">0</td></tr>
+        <tr><td>Income Tax</td><td id="taxAnnual">0</td><td id="taxMonthly">0</td></tr>
+      </table>
+
+      <!-- PIE CHART -->
+      <div class="chart-container">
+        <canvas id="salaryChart" width="300" height="300"></canvas>
+      </div>
+
+      <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.2rem;">
+        <button class="btn" id="copyResults" style="flex:1; background:#1e6f5c;">📋 Copy Results</button>
+        <button class="btn" id="printResults" style="flex:1; background:#2c5779;">🖨️ Print</button>
+      </div>
+      <div class="disclaimer">⚠️ This salary breakup is an estimate for informational purposes only. Actual salary components may vary depending on employer policies and tax regulations.</div>
+    </div>
+
+    <!-- SEO TEXT -->
+    <div class="card fade-in">
+      <h2>📘 Understanding your salary (CTC vs in-hand)</h2>
+      <p><strong>What is CTC?</strong> Cost to Company is the total amount your employer spends on you annually. It includes basic, HRA, bonus, PF (both contributions), gratuity, and other perks. Your in-hand salary is what you get after deductions.</p>
+      <p><strong>Difference between CTC and in-hand salary:</strong> CTC includes components like employer PF and gratuity that you don’t receive directly. In-hand is your take-home pay after income tax, employee PF, professional tax, etc.</p>
+      <p><strong>How PF is calculated:</strong> Employee contributes 12% of basic + DA, employer matches 12% (part goes to pension). Our tool uses standard 12% default but you can adjust.</p>
+      <p><strong>Income tax basics:</strong> For new regime (default), we apply slabs: up to ₹3L nil, ₹3-6L 5%, ₹6-9L 10%, ₹9-12L 15%, ₹12-15L 20%, >15L 30%. Old regime: 2.5L nil, 2.5-5L 5%, 5-10L 20%, >10L 30% (assumes no deductions). This is illustrative.</p>
+      <p><strong>Old vs new tax regime:</strong> New regime offers lower rates but no major deductions. Old regime lets you claim HRA, 80C, etc. Our tool shows estimate under both.</p>
+      <p><strong>How this tool works:</strong> All calculations happen in your browser – no data leaves your device. We compute basic = CTC × basic%, HRA = CTC × HRA%, then subtract PF (employee), PT, and estimated tax to get in-hand.</p>
+      <p><strong>Who should use this tool:</strong> Job seekers, employees negotiating offers, HR professionals, and anyone wanting to see real take-home after PF & tax. Works across India with flexible PT.</p>
+    </div>
+
+    <!-- FAQ -->
+    <div class="card fade-in">
+      <h2>❓ Frequently Asked Questions</h2>
+      <div class="faq-item"><span class="faq-question">1. What is CTC?</span> CTC = Cost to Company, total annual compensation.</div>
+      <div class="faq-item"><span class="faq-question">2. How is in-hand salary calculated?</span> Gross salary – (PF + PT + income tax).</div>
+      <div class="faq-item"><span class="faq-question">3. Does this tool calculate income tax?</span> Yes, approximate slab‑based tax (new/old regime).</div>
+      <div class="faq-item"><span class="faq-question">4. Can I use it for different states?</span> PT is customisable; state field for reference only.</div>
+      <div class="faq-item"><span class="faq-question">5. Does this tool store my salary data?</span> No, everything runs client-side, no storage.</div>
+      <div class="faq-item"><span class="faq-question">6. How accurate is the calculation?</span> Estimates based on typical components – actual may differ.</div>
+    </div>
+
+    <!-- CONTACT FORM (FormSubmit) -->
+    <div class="card fade-in" id="contact">
+      <h2>📬 Contact us</h2>
+      <form action="https://formsubmit.co/as9329387575@gmail.com" method="POST" class="contact-form">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="text" name="name" placeholder="Your name" required>
+        <input type="email" name="email" placeholder="Email address" required>
+        <textarea name="message" placeholder="Your message" required></textarea>
+        <button type="submit" class="btn" style="background:#0b2a41;">Send message</button>
+      </form>
+    </div>
+
+    <!-- PRIVACY & TERMS -->
+    <div class="card fade-in">
+      <h2>🔐 Privacy & terms</h2>
+      <p><strong>Privacy:</strong> No financial data stored – all calculations are client-side. This site uses cookies for AdSense. We do not sell personal data. Contact: as9329387575@gmail.com</p>
+      <p><strong>Terms:</strong> Use at your own risk. Information provided is for general purposes only. No liability for errors. All content © 2025.</p>
+    </div>
+
+    <!-- FOOTER AD -->
+    <div class="ad-banner ad-728x90"><span>Ad Space – 728x90</span></div>
+  </div>
+
+  <!-- SIDEBAR (DESKTOP ONLY) -->
+  <div class="sidebar">
+    <div class="ad-banner ad-300x250"><span>Ad Space – 300x250</span></div>
+    <div class="card">
+      <h3>Quick info</h3>
+      <p>Use the AI calculator to see breakup instantly. No login, no server.</p>
+    </div>
+    <div class="ad-banner ad-300x250"><span>Ad Space – 300x250</span></div>
+  </div>
+</div>
+
+<footer style="max-width:1400px; margin:2rem auto 0;">
+  <hr>
+  <div class="footer-links">
+    <a href="#">Home</a>
+    <a href="#contact">Contact</a>
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+  </div>
+  <div class="copyright">© 2025 · Built for Smart Salary Planning · AI Salary Breakup Calculator</div>
+</footer>
+
+<script>
+  (function() {
+    // Wait for DOM and Chart.js to be ready
+    function init() {
+      const ctcInput = document.getElementById('ctc');
+      const basicPercentInput = document.getElementById('basicPercent');
+      const hraPercentInput = document.getElementById('hraPercent');
+      const bonusInput = document.getElementById('bonus');
+      const pfPercentInput = document.getElementById('pfPercent');
+      const ptInput = document.getElementById('pt');
+      const regimeSelect = document.getElementById('regime');
+      const calculateBtn = document.getElementById('calculateBtn');
+
+      const monthlyInhandSpan = document.getElementById('monthlyInhand');
+      const annualInhandSpan = document.getElementById('annualInhand');
+      const totalDeductionsSpan = document.getElementById('totalDeductions');
+      const incomeTaxSpan = document.getElementById('incomeTax');
+      const pfAmountSpan = document.getElementById('pfAmount');
+
+      const basicAnnualTd = document.getElementById('basicAnnual');
+      const basicMonthlyTd = document.getElementById('basicMonthly');
+      const hraAnnualTd = document.getElementById('hraAnnual');
+      const hraMonthlyTd = document.getElementById('hraMonthly');
+      const bonusAnnualTd = document.getElementById('bonusAnnual');
+      const bonusMonthlyTd = document.getElementById('bonusMonthly');
+      const pfEmpAnnualTd = document.getElementById('pfEmpAnnual');
+      const pfEmpMonthlyTd = document.getElementById('pfEmpMonthly');
+      const ptAnnualTd = document.getElementById('ptAnnual');
+      const ptMonthlyTd = document.getElementById('ptMonthly');
+      const taxAnnualTd = document.getElementById('taxAnnual');
+      const taxMonthlyTd = document.getElementById('taxMonthly');
+
+      let chart;
+
+      function calculateTax(grossAnnual, regime) {
+        let tax = 0;
+        if (regime === 'new') {
+          if (grossAnnual > 300000) {
+            if (grossAnnual <= 600000) tax = (grossAnnual - 300000) * 0.05;
+            else if (grossAnnual <= 900000) tax = 300000*0.05 + (grossAnnual-600000)*0.10;
+            else if (grossAnnual <= 1200000) tax = 300000*0.05 + 300000*0.10 + (grossAnnual-900000)*0.15;
+            else if (grossAnnual <= 1500000) tax = 300000*0.05 + 300000*0.10 + 300000*0.15 + (grossAnnual-1200000)*0.20;
+            else tax = 300000*0.05 + 300000*0.10 + 300000*0.15 + 300000*0.20 + (grossAnnual-1500000)*0.30;
+          }
+        } else {
+          if (grossAnnual > 250000) {
+            if (grossAnnual <= 500000) tax = (grossAnnual - 250000) * 0.05;
+            else if (grossAnnual <= 1000000) tax = 250000*0.05 + (grossAnnual-500000)*0.20;
+            else tax = 250000*0.05 + 500000*0.20 + (grossAnnual-1000000)*0.30;
+          }
+        }
+        return Math.round(tax);
+      }
+
+      function updateUI() {
+        const ctc = parseFloat(ctcInput.value) || 0;
+        const basicP = parseFloat(basicPercentInput.value) || 40;
+        const hraP = parseFloat(hraPercentInput.value) || 20;
+        const bonus = parseFloat(bonusInput.value) || 0;
+        const pfP = parseFloat(pfPercentInput.value) || 12;
+        const ptMonthly = parseFloat(ptInput.value) || 0;
+        const regime = regimeSelect.value;
+
+        const basic = ctc * (basicP / 100);
+        const hra = ctc * (hraP / 100);
+        const grossSalary = basic + hra + bonus; // bonus is part of CTC, so gross includes it
+
+        const pfEmployee = basic * (pfP / 100);
+        const pfAnnual = pfEmployee;
+
+        const ptAnnual = ptMonthly * 12;
+
+        const incomeTax = calculateTax(grossSalary, regime);
+
+        const totalDeductions = pfAnnual + ptAnnual + incomeTax;
+        const annualInhand = grossSalary - totalDeductions;
+        const monthlyInhand = annualInhand / 12;
+
+        const formatter = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+        monthlyInhandSpan.innerText = '₹' + formatter.format(monthlyInhand);
+        annualInhandSpan.innerText = '₹' + formatter.format(annualInhand);
+        totalDeductionsSpan.innerText = '₹' + formatter.format(totalDeductions);
+        incomeTaxSpan.innerText = '₹' + formatter.format(incomeTax);
+        pfAmountSpan.innerText = '₹' + formatter.format(pfAnnual);
+
+        basicAnnualTd.innerText = formatter.format(basic);
+        basicMonthlyTd.innerText = formatter.format(basic/12);
+        hraAnnualTd.innerText = formatter.format(hra);
+        hraMonthlyTd.innerText = formatter.format(hra/12);
+        bonusAnnualTd.innerText = formatter.format(bonus);
+        bonusMonthlyTd.innerText = formatter.format(bonus/12);
+        pfEmpAnnualTd.innerText = formatter.format(pfAnnual);
+        pfEmpMonthlyTd.innerText = formatter.format(pfAnnual/12);
+        ptAnnualTd.innerText = formatter.format(ptAnnual);
+        ptMonthlyTd.innerText = formatter.format(ptMonthly);
+        taxAnnualTd.innerText = formatter.format(incomeTax);
+        taxMonthlyTd.innerText = formatter.format(incomeTax/12);
+
+        // Pie chart
+        const ctx = document.getElementById('salaryChart').getContext('2d');
+        if (chart) chart.destroy();
+        chart = new Chart(ctx, {
+          type: 'pie',
+          data: {
+            labels: ['Basic', 'HRA', 'Bonus', 'PF (Employee)', 'Income Tax', 'Prof. Tax'],
+            datasets: [{
+              data: [basic, hra, bonus, pfAnnual, incomeTax, ptAnnual],
+              backgroundColor: ['#0b2a41', '#2ecc71', '#f39c12', '#3498db', '#e74c3c', '#95a5a6'],
+              borderWidth: 0
+            }]
+          },
+          options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+      }
+
+      calculateBtn.addEventListener('click', updateUI);
+
+      document.getElementById('copyResults').addEventListener('click', function() {
+        const text = `Monthly In-hand: ${monthlyInhandSpan.innerText}, Annual: ${annualInhandSpan.innerText}, Deductions: ${totalDeductionsSpan.innerText}`;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).then(() => alert('Copied!'));
+        } else {
+          alert('Copy not supported');
+        }
+      });
+
+      document.getElementById('printResults').addEventListener('click', function() {
+        window.print();
+      });
+
+      // Initial calculation
+      updateUI();
+    }
+
+    // Run after DOM ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+</script>
+</body>
+</html>
